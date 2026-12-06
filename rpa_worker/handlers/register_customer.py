@@ -5,7 +5,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 
 from rpa_worker.pages import NewCustomerPage
 from rpa_worker.exceptions import BusinessException, SystemException
-from shared.events import Customer
+from schemas.customer import Customer
 
 
 def extract_socid(url: str) -> int | None:

@@ -7,6 +7,16 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
+import sys
+from pathlib import Path
+
+# Добавляем D:\Python_projects\RPA_platform в sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from shared.config import settings
+from shared.models import Base
+
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

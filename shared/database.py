@@ -21,7 +21,6 @@ class Database:
             expire_on_commit=False,
         )
 
-    @contextlib.asynccontextmanager
     async def get_session(self) -> AsyncGenerator[AsyncSession]:
         async with self.session() as session:
             yield session

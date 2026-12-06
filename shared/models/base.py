@@ -5,7 +5,7 @@ from sqlalchemy.orm import (
 )
 
 from config import settings
-from models.mixin import UUID4PKMixin
+from shared.models.mixin import UUID4PKMixin
 
 
 class Base(DeclarativeBase):

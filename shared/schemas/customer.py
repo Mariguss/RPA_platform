@@ -55,7 +55,7 @@ class CustomerCreated(BaseModel):
     schema_version: int = 1
     event_id: UUID = Field(default_factory=uuid4)
     task_id: UUID
-    attempt: int = 0
+    attempt: int = 1
     occurred_at: datetime = Field(default_factory=_now)
     customer: Customer
 
@@ -66,7 +66,7 @@ class RegisterResult(BaseModel):
     event_id: UUID = Field(default_factory=uuid4)
     task_id: UUID
     status: Literal["registered", "failed", "error"]
-    attempt: int = 0
+    attempt: int = 1
     occurred_at: datetime = Field(default_factory=_now)
     customer_id: int | None = None   # socid из Dolibarr
     error: str | None = None

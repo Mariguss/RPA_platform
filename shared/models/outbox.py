@@ -10,8 +10,8 @@ from sqlalchemy.orm import (
     mapped_column,
 )
 
-from models.base import BaseWithId
-from models.mixin import CreatedAtMixin
+from shared.models.base import BaseWithId
+from shared.models.mixin import CreatedAtMixin
 
 
 class Topic(str, Enum):
