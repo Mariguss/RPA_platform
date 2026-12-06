@@ -74,12 +74,30 @@ services:
       volumes:
           - dolibarr_documents:/var/www/documents
           - dolibarr_custom:/var/www/html/custom
+  pg:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+  adminer:
+    image: adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - pg
 
 volumes:
   kafka-data:
   dolibarr_mariadb:
   dolibarr_documents:
   dolibarr_custom:
+  pgdata:
 
 networks:
   rpa-net:
