@@ -7,15 +7,14 @@ from confluent_kafka import KafkaException, Producer
 from loguru import logger
 from sqlalchemy import select, update
 
+from shared.config import settings
 from shared.database import database
 from shared.models.outbox import Outbox, Topic
 from shared.models.run import Run, RunStatus
-from shared.schemas.customer import TOPIC_CREATED
 
-# Маппинг enum из БД в реальные имена топиков Kafka
+# Маппинг enum из БД в имена топиков Kafka из настроек
 TOPIC_MAP: dict[Topic, str] = {
-    Topic.tasks: TOPIC_CREATED,  # "crm.customer.created"
-    # Topic.events: "crm.customer.events",
+    Topic.tasks: settings.kafka.topic_created,  # "crm.customer.created"
 }
 
 BATCH_SIZE = 50
@@ -24,10 +23,10 @@ POLL_INTERVAL_SEC = 1.0
 
 def create_producer() -> Producer:
     conf = {
-        "bootstrap.servers": "localhost:19092",
-        "security.protocol": "PLAINTEXT",
-        "acks": "all",  # ждём подтверждения от брокера для надёжности
-        "enable.idempotence": True,  # защита от дублей на уровне продюсера Kafka
+        "bootstrap.servers": settings.kafka.bootstrap_servers,
+        "security.protocol": settings.kafka.security_protocol,
+        "acks": settings.kafka.acks,
+        "enable.idempotence": settings.kafka.enable_idempotence,
     }
     return Producer(conf)
 
@@ -52,7 +51,6 @@ async def process_batch(producer: Producer) -> int:
 
             delivered_ids = []
             delivered_task_ids = []
-            delivery_errors: list[str] = []
 
             for event in events:
                 kafka_topic = TOPIC_MAP.get(event.topic)
@@ -64,7 +62,6 @@ async def process_batch(producer: Producer) -> int:
                     def on_delivery(err, msg):
                         if err:
                             logger.error(f"Ошибка доставки события {ev.id}: {err}")
-                            delivery_errors.append(str(err))
                         else:
                             delivered_ids.append(ev.id)
                             delivered_task_ids.append(ev.task_id)
@@ -122,12 +119,13 @@ async def run_relay() -> None:
             # На Windows add_signal_handler поддерживает не все сигналы
             pass
 
-    logger.info("Outbox Relay запущен...")
+    logger.info(
+        f"Outbox Relay запущен (Kafka: {settings.kafka.bootstrap_servers})..."
+    )
     try:
         while not stop_event.is_set():
             try:
                 processed_count = await process_batch(producer)
-                # Если пачка была полная — сразу берём следующую без паузы
                 if processed_count < BATCH_SIZE:
                     await asyncio.sleep(POLL_INTERVAL_SEC)
             except KafkaException as exc:
