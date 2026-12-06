@@ -6,7 +6,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as ec
 
-from schemas.customer import Customer
+from shared.schemas.customer import Customer
 
 
 class NewCustomerPage:
@@ -47,6 +47,7 @@ class NewCustomerPage:
     def open(self):
         print("New Customer Page: open")
         self.driver.get(self.base_url + self.URL_PATH)
+        self.wait.until(ec.presence_of_element_located((By.NAME, "name")))
 
     def select_by_typing(self, container_id: str, text_to_type: str):
         print("New Customer Page: select_by_typing")
@@ -105,4 +106,4 @@ class NewCustomerPage:
             )
             return element.text.strip() or None
         except TimeoutException:
-            return None
+            return
