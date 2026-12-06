@@ -30,6 +30,30 @@ class DatabaseSettings(BaseModel):
         "pk": "pk_%(table_name)s",
     }
 
+class KafkaSettings(BaseModel):
+    bootstrap_servers: str = "localhost:19092"
+    security_protocol: str = "PLAINTEXT"
+
+    # Настройки продюсера (для outbox-relay и rpa-worker)
+    acks: str = "all"
+    enable_idempotence: bool = True
+
+    # Настройки консьюмера (для rpa-worker и result-consumer)
+    auto_offset_reset: str = "earliest"
+    enable_auto_commit: bool = False
+    worker_group_id: str = "rpa-worker-group"
+    result_consumer_group_id: str = "result-consumer-group"
+
+    # Топики
+    topic_created: str = "crm.customer.created"
+    topic_registered: str = "crm.customer.registered"
+    topic_failed: str = "crm.customer.failed"
+    topic_dlq: str = "crm.customer.dlq"
+
+class DolibarrSettings(BaseModel):
+    base_url: str = "http://localhost:8888"
+    admin_login: str = "admin"
+    admin_password: str = "admin"
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -41,6 +65,8 @@ class Settings(BaseSettings):
 
     run: RunSettings = RunSettings()
     db: DatabaseSettings = DatabaseSettings()
+    kafka: KafkaSettings = KafkaSettings()
+    dolibarr: DolibarrSettings = DolibarrSettings()
 
 
 settings = Settings()
